@@ -1,7 +1,10 @@
 const VIDEO_CDN_BASE = (process.env.NEXT_PUBLIC_VIDEO_CDN_URL ?? "").replace(/\/+$/, "");
+const VIDEO_CDN_FLAT = process.env.NEXT_PUBLIC_VIDEO_CDN_FLAT === "true";
 
 function videoSrc(localPath: string): string {
-  return VIDEO_CDN_BASE ? `${VIDEO_CDN_BASE}${localPath}` : localPath;
+  if (!VIDEO_CDN_BASE) return localPath;
+  const target = VIDEO_CDN_FLAT ? `/${localPath.split("/").pop() ?? ""}` : localPath;
+  return `${VIDEO_CDN_BASE}${target}`;
 }
 
 export type PhotoCategory = "portraits" | "culinary" | "landscapes" | "editorial";
