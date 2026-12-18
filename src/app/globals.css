@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+/* ============================================================
+   AKS MAIN PORTFOLIO — DESIGN TOKENS & AUTO-SCALING SYSTEM
+   One shared ember accent runs through all three worlds:
+   the void (landing), the notebook (developer), the studio (creative).
+   ============================================================ */
+
+:root {
+  /* the void — landing */
+  --void-bg: #070709;
+  --void-bg-soft: #100f13;
+  --void-ink: #f2efe9;
+  --void-ink-dim: #8b8880;
+  --void-ember: #e14434;
+
+  /* the notebook — developer (light) */
+  --dev-bg: #f4efe1;
+  --dev-bg-raised: #fbf8ef;
+  --dev-ink: #221d17;
+  --dev-ink-dim: #6f6a5c;
+  --dev-red: #d6412f;
+  --dev-rule: #cabfa1;
+
+  /* the studio — creative */
+  --cre-bg: #f4efe7;
+  --cre-panel: #151312;
+  --cre-panel-raised: #24211f;
+  --cre-ink: #24211f;
+  --cre-ink-dim: #736b64;
+  --cre-red: #98704d;
+  --cre-orange: #b08a55;
+
+  /* Frame//Shift creative museum palette */
+  --atelier-ivory: #f4efe7;
+  --atelier-ivory-soft: #fbf7f2;
+  --atelier-champagne: #d8c0a2;
+  --atelier-gold: #b08a55;
+  --atelier-charcoal: #24211f;
+  --atelier-bronze: #98704d;
+  --atelier-warm-grey: #a7a09a;
+
+  /* fluid auto-scaling layout & motion tokens */
+  --container-fluid: min(92vw, 90rem);
+  --section-py: clamp(4rem, 7.5vw, 8.5rem);
+  --card-pad: clamp(1.25rem, 2.4vw, 2.25rem);
+  --ease-expensive: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@theme inline {
+  --color-void-bg: var(--void-bg);
+  --color-void-ink: var(--void-ink);
+  --color-void-ember: var(--void-ember);
+
+  --color-dev-bg: var(--dev-bg);
+  --color-dev-ink: var(--dev-ink);
+  --color-dev-red: var(--dev-red);
+  --color-dev-rule: var(--dev-rule);
+
+  --color-cre-bg: var(--cre-bg);
+  --color-cre-ink: var(--cre-ink);
+  --color-cre-red: var(--cre-red);
+  --color-cre-orange: var(--cre-orange);
+
+  --color-atelier-ivory: var(--atelier-ivory);
+  --color-atelier-ivory-soft: var(--atelier-ivory-soft);
+  --color-atelier-champagne: var(--atelier-champagne);
+  --color-atelier-gold: var(--atelier-gold);
+  --color-atelier-charcoal: var(--atelier-charcoal);
+  --color-atelier-bronze: var(--atelier-bronze);
+  --color-atelier-warm-grey: var(--atelier-warm-grey);
+
+  --font-display: var(--font-bodoni);
+  --font-serif-accent: var(--font-italiana);
+  --font-script: var(--font-pinyon);
+  --font-editorial: var(--font-tenor);
+  --font-hand: var(--font-caveat);
+  --font-body: var(--font-manrope);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Fluid root scale: auto-scales rem units smoothly from 360px mobile -> 4K ultrawide */
+html {
+  font-size: clamp(14px, calc(12.5px + 0.25vw), 20px);
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
+body {
+  background: var(--void-bg);
+  color: var(--void-ink);
+  font-family: var(--font-body), sans-serif;
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* Fluid container helper */
+.fluid-container {
+  width: 100%;
+  max-width: var(--container-fluid);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* Subtle interactive sheen & shimmer */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  pointer-events: none;
+  transition: transform 0s;
+}
+
+.card-sheen:hover::after {
+  animation: sheen-sweep 0.9s var(--ease-expensive);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  background: var(--void-ember);
+  color: var(--void-bg);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--void-ember);
+  outline-offset: 4px;
+}
