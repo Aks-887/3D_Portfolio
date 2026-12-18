@@ -46,6 +46,8 @@ export function LandingPage() {
 
   const { palette } = usePalette();
   const { kageReady, setVoidHeroVisible } = useVoidSession();
+  const kageReadyRef = useRef(kageReady);
+  kageReadyRef.current = kageReady;
   const router = useRouter();
   const { scrollTo } = useSmoothScroll();
 
@@ -102,8 +104,8 @@ export function LandingPage() {
       }
     };
 
-    const minBeat = new Promise<void>((res) => setTimeout(res, 450));
-    const maxCap = new Promise<void>((res) => setTimeout(res, 2200));
+    const minBeat = new Promise<void>((res) => setTimeout(res, 250));
+    const maxCap = new Promise<void>((res) => setTimeout(res, 900));
 
     const imagesPromise = Promise.all(
       loaderAssets.map(
@@ -122,7 +124,7 @@ export function LandingPage() {
     const fontsPromise = document.fonts.ready.then(() => markTask());
 
     const kagePromise =
-      kageDoneRef.current || kageReady
+      kageDoneRef.current || kageReadyRef.current
         ? Promise.resolve().then(() => markTask())
         : new Promise<void>((res) => {
             kageResolveRef.current = () => {
@@ -144,7 +146,7 @@ export function LandingPage() {
       cancelled = true;
       kageResolveRef.current = null;
     };
-  }, [router, isInitialLoad, kageReady]);
+  }, [router, isInitialLoad]);
 
   const handleHandoff = useCallback(() => {
     setHeroReady(true);

@@ -34,17 +34,13 @@ const BACKGROUND_WARMUP_IMAGES = [
   "/image/photo3.png",
   "/Designer/_studio/museum-aperture-hero.webp",
   "/Designer/intro.png",
-  "/Designer/_web/tex/self-raw-studio.webp",
-  "/Designer/_web/tex/self-camera-canopy.webp",
-  "/Designer/_web/tex/self-crimson-rim.webp",
-  "/Designer/_web/tex/self-blueprint-collage.webp",
 ];
 
 /**
  * Keeps the Kage 3D Kyoto background mounted across all route transitions
  * so returning from /developer or /creative to "/" has zero reload delay,
- * while pausing WebGL off-route and immediately pre-warming /developer & /creative
- * in the background while the initial loading page is displayed.
+ * while pausing WebGL off-route and warming /developer & /creative after
+ * the initial Void hero handoff so initial page load never stalls.
  */
 export function VoidSessionProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -60,23 +56,18 @@ export function VoidSessionProvider({ children }: { children: ReactNode }) {
     setKageReady(true);
   }, []);
 
-  // Immediately kick off background route compilation & asset warm-up at mount
-  // so /developer and /creative process in the background during the loading screen.
+  // Warm /developer and /creative ONLY after the hero handoff (or off-route)
+  // so initial "/" hydration & Kage never fight with 13MB background fetches.
   useEffect(() => {
     if (warmedRef.current) return;
+    if (isVoid && !voidHeroVisible) return;
     warmedRef.current = true;
     let cancelled = false;
 
-    router.prefetch("/developer");
-    router.prefetch("/creative");
-
-    const warmAll = async () => {
-      // Trigger parallel background compilation/caching of both sub-worlds right away
-      await Promise.allSettled([
-        fetch("/developer", { cache: "no-store" }),
-        fetch("/creative", { cache: "no-store" }),
-      ]);
+    const warmAfterIdle = () => {
       if (cancelled) return;
+      router.prefetch("/developer");
+      router.prefetch("/creative");
 
       for (const src of BACKGROUND_WARMUP_IMAGES) {
         if (cancelled) break;
@@ -84,19 +75,26 @@ export function VoidSessionProvider({ children }: { children: ReactNode }) {
         im.decoding = "async";
         im.src = src;
       }
-
-      // Warm the 3D lens GLB in browser cache on desktop/laptop without blocking mobile data
-      if (window.innerWidth >= 768) {
-        void fetch("/Designer/CanonEF800mmLens.glb").catch(() => {});
-      }
     };
 
-    const t = setTimeout(() => void warmAll(), 80);
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    const timer = setTimeout(() => {
+      if (typeof win.requestIdleCallback === "function") {
+        win.requestIdleCallback(warmAfterIdle, { timeout: 1500 });
+      } else {
+        warmAfterIdle();
+      }
+    }, 500);
+
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
-  }, [router]);
+  }, [isVoid, voidHeroVisible, router]);
 
   return (
     <VoidSessionContext.Provider
