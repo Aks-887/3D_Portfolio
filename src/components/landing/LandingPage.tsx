@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { CuteLoader } from "./CuteLoader";
 import { ParticlePortraitHero } from "./ParticlePortraitHero";
@@ -41,27 +40,23 @@ export function LandingPage() {
   const [assetsReady, setAssetsReady] = useState(() => hasCompletedInitialLoad);
   const [heroReady, setHeroReady] = useState(() => hasCompletedInitialLoad);
   const [loaderDone, setLoaderDone] = useState(() => hasCompletedInitialLoad);
-  const kageResolveRef = useRef<(() => void) | null>(null);
-  const kageDoneRef = useRef(hasCompletedInitialLoad);
 
   const { palette } = usePalette();
-  const { kageReady, setVoidHeroVisible } = useVoidSession();
-  const kageReadyRef = useRef(kageReady);
-  kageReadyRef.current = kageReady;
-  const router = useRouter();
+  const { setVoidHeroVisible, setIntroSettled } = useVoidSession();
   const { scrollTo } = useSmoothScroll();
-
-  useEffect(() => {
-    if (kageReady && !kageDoneRef.current) {
-      kageDoneRef.current = true;
-      kageResolveRef.current?.();
-      kageResolveRef.current = null;
-    }
-  }, [kageReady]);
+  const [mountAvatar, setMountAvatar] = useState(() => hasCompletedInitialLoad);
 
   useEffect(() => {
     setVoidHeroVisible(heroReady);
   }, [heroReady, setVoidHeroVisible]);
+
+  useEffect(() => {
+    if (loaderDone) {
+      setIntroSettled(true);
+      const t = setTimeout(() => setMountAvatar(true), 350);
+      return () => clearTimeout(t);
+    }
+  }, [loaderDone, setIntroSettled]);
 
   const jumpTo = useCallback(
     (id: string) => {
@@ -81,11 +76,9 @@ export function LandingPage() {
     };
   }, [loaderDone]);
 
-  // Wait for ALL webpage assets (images, fonts, and Kage 3D WebGL scene) during the Mini-Me loading screen
+  // Wait ONLY for the tiny Mini-Me loader images + fonts so CuteLoader transitions quickly
+  // and plays AYUSH -> glitch -> PORTFOLIO -> slide-down at 60fps before heavy 3D mounts.
   useEffect(() => {
-    router.prefetch("/developer");
-    router.prefetch("/creative");
-
     if (!isInitialLoad) return;
 
     let cancelled = false;
@@ -94,18 +87,18 @@ export function LandingPage() {
       "/Landing Photos/02_formal_sunglasses.png",
       "/Landing Photos/06_thoughtful_portrait.png",
     ];
-    const totalTasks = loaderAssets.length + 2; // +fonts +Kage3D
+    const totalTasks = loaderAssets.length + 1; // +fonts
     let completed = 0;
 
     const markTask = () => {
       completed += 1;
       if (!cancelled) {
-        setLoadProgress(Math.min(98, Math.round(12 + (completed / totalTasks) * 86)));
+        setLoadProgress(Math.min(98, Math.round(16 + (completed / totalTasks) * 82)));
       }
     };
 
-    const minBeat = new Promise<void>((res) => setTimeout(res, 250));
-    const maxCap = new Promise<void>((res) => setTimeout(res, 900));
+    const minBeat = new Promise<void>((res) => setTimeout(res, 180));
+    const maxCap = new Promise<void>((res) => setTimeout(res, 750));
 
     const imagesPromise = Promise.all(
       loaderAssets.map(
@@ -123,18 +116,8 @@ export function LandingPage() {
 
     const fontsPromise = document.fonts.ready.then(() => markTask());
 
-    const kagePromise =
-      kageDoneRef.current || kageReadyRef.current
-        ? Promise.resolve().then(() => markTask())
-        : new Promise<void>((res) => {
-            kageResolveRef.current = () => {
-              markTask();
-              res();
-            };
-          });
-
     void Promise.race([
-      Promise.all([minBeat, imagesPromise, fontsPromise, kagePromise]),
+      Promise.all([minBeat, imagesPromise, fontsPromise]),
       maxCap,
     ]).then(() => {
       if (cancelled) return;
@@ -144,9 +127,8 @@ export function LandingPage() {
 
     return () => {
       cancelled = true;
-      kageResolveRef.current = null;
     };
-  }, [router, isInitialLoad]);
+  }, [isInitialLoad]);
 
   const handleHandoff = useCallback(() => {
     setHeroReady(true);
@@ -157,8 +139,9 @@ export function LandingPage() {
     hasCompletedInitialLoad = true;
     setHeroReady(true);
     setVoidHeroVisible(true);
+    setIntroSettled(true);
     setLoaderDone(true);
-  }, [setVoidHeroVisible]);
+  }, [setVoidHeroVisible, setIntroSettled]);
 
   // Lightweight RAF-throttled scroll progress & active nav tracking (cached section offsets)
   useEffect(() => {
@@ -305,6 +288,7 @@ export function LandingPage() {
       {/* 1. Particle Portrait Hero + Volumetric Smoke */}
       <ParticlePortraitHero
         ready={heroReady}
+        particlesActive={loaderDone}
         isInitialLoad={isInitialLoad}
         accentHex={palette.accentHex}
         secondaryHex={palette.secondaryHex}
@@ -377,8 +361,8 @@ export function LandingPage() {
         </div>
       </footer>
 
-      {/* Persistent 3D Depth-Sculpted Suit & Sunglasses Overlay */}
-      {heroReady && showAvatar && (
+      {/* Persistent 3D Depth-Sculpted Suit & Sunglasses Overlay (deferred until intro settles) */}
+      {mountAvatar && showAvatar && (
         <MiniAyush3D
           accentHex={palette.accentHex}
           secondaryHex={palette.secondaryHex}

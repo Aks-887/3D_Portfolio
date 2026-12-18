@@ -17,15 +17,19 @@ import { VoidSessionProvider } from "@/components/providers/void-session-provide
 const bodoni = Bodoni_Moda({
   variable: "--font-bodoni",
   subsets: ["latin"],
+  weight: ["400", "500", "700"],
   style: ["normal", "italic"],
   display: "swap",
+  preload: true,
 });
 
 const italiana = Cormorant_Garamond({
   variable: "--font-italiana",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   style: ["normal", "italic"],
   display: "swap",
+  preload: false,
 });
 
 const pinyon = Pinyon_Script({
@@ -33,6 +37,7 @@ const pinyon = Pinyon_Script({
   subsets: ["latin"],
   weight: "400",
   display: "swap",
+  preload: false,
 });
 
 const tenor = Tenor_Sans({
@@ -40,12 +45,15 @@ const tenor = Tenor_Sans({
   subsets: ["latin"],
   weight: "400",
   display: "swap",
+  preload: false,
 });
 
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
+  preload: true,
 });
 
 const caveat = Caveat({
@@ -53,6 +61,7 @@ const caveat = Caveat({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   display: "swap",
+  preload: false,
 });
 
 const shippori = Shippori_Mincho_B1({
@@ -60,6 +69,7 @@ const shippori = Shippori_Mincho_B1({
   subsets: ["latin"],
   weight: ["500", "700"],
   display: "swap",
+  preload: false,
 });
 
 const lexend = Lexend({
@@ -67,6 +77,7 @@ const lexend = Lexend({
   subsets: ["latin"],
   weight: ["300", "400", "500"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

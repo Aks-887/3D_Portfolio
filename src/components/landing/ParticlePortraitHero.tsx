@@ -67,12 +67,14 @@ function makeSmokeSprite(hex: string, alphaCenter: number): HTMLCanvasElement {
 
 export function ParticlePortraitHero({
   ready,
+  particlesActive = true,
   isInitialLoad = true,
   accentHex,
   secondaryHex,
   onExploreClick,
 }: {
   ready: boolean;
+  particlesActive?: boolean;
   isInitialLoad?: boolean;
   accentHex: string;
   secondaryHex: string;
@@ -123,9 +125,9 @@ export function ParticlePortraitHero({
     }
   }, [accentHex, secondaryHex]);
 
-  // Ultra-detailed monochrome particle portrait sampled ONLY from /Landing Photos/02_formal_sunglasses.png
+  // Sample & animate particle portrait ONLY once the intro loader/slide-down settles (60fps intro!)
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted || !particlesActive) return;
     const canvas = canvasRef.current;
     const section = sectionRef.current;
     if (!canvas || !section) return;
@@ -188,7 +190,7 @@ export function ParticlePortraitHero({
       img.onload = () => {
         if (disposed) return;
 
-        const sw = isCompactDevice ? 210 : 320;
+        const sw = isCompactDevice ? 150 : 220;
         const sh = sw;
       const off = document.createElement("canvas");
       off.width = sw;
@@ -630,7 +632,7 @@ export function ParticlePortraitHero({
       document.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [mounted]);
+  }, [mounted, particlesActive]);
 
   const roleWords = ["Coder", "·", "Photographer", "·", "Video", "Editor"];
 

@@ -17,12 +17,16 @@ interface VoidSessionContextValue {
   kageReady: boolean;
   voidHeroVisible: boolean;
   setVoidHeroVisible: (v: boolean) => void;
+  introSettled: boolean;
+  setIntroSettled: (v: boolean) => void;
 }
 
 const VoidSessionContext = createContext<VoidSessionContextValue>({
   kageReady: false,
   voidHeroVisible: false,
   setVoidHeroVisible: () => {},
+  introSettled: false,
+  setIntroSettled: () => {},
 });
 
 export function useVoidSession() {
@@ -39,8 +43,8 @@ const BACKGROUND_WARMUP_IMAGES = [
 /**
  * Keeps the Kage 3D Kyoto background mounted across all route transitions
  * so returning from /developer or /creative to "/" has zero reload delay,
- * while pausing WebGL off-route and warming /developer & /creative after
- * the initial Void hero handoff so initial page load never stalls.
+ * while strictly waiting until the Void intro animation settles before
+ * mounting Kage WebGL or prefetching sub-routes so the opening plays at 60fps.
  */
 export function VoidSessionProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -50,17 +54,26 @@ export function VoidSessionProvider({ children }: { children: ReactNode }) {
 
   const [kageReady, setKageReady] = useState(false);
   const [voidHeroVisible, setVoidHeroVisible] = useState(false);
+  const [introSettled, setIntroSettled] = useState(!isVoid);
+  const [mountKage, setMountKage] = useState(!isVoid);
   const warmedRef = useRef(false);
 
   const handleKageReady = useCallback(() => {
     setKageReady(true);
   }, []);
 
-  // Warm /developer and /creative ONLY after the hero handoff (or off-route)
-  // so initial "/" hydration & Kage never fight with 13MB background fetches.
+  // Mount Kage only after the intro curtain & PORTFOLIO slide-down have settled (or immediately off-route)
+  useEffect(() => {
+    if (mountKage) return;
+    if (!isVoid || introSettled) {
+      setMountKage(true);
+    }
+  }, [isVoid, introSettled, mountKage]);
+
+  // Warm /developer and /creative ONLY after the intro settles and Kage has booted
   useEffect(() => {
     if (warmedRef.current) return;
-    if (isVoid && !voidHeroVisible) return;
+    if (isVoid && !introSettled) return;
     warmedRef.current = true;
     let cancelled = false;
 
@@ -84,28 +97,36 @@ export function VoidSessionProvider({ children }: { children: ReactNode }) {
 
     const timer = setTimeout(() => {
       if (typeof win.requestIdleCallback === "function") {
-        win.requestIdleCallback(warmAfterIdle, { timeout: 1500 });
+        win.requestIdleCallback(warmAfterIdle, { timeout: 2000 });
       } else {
         warmAfterIdle();
       }
-    }, 500);
+    }, 900);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [isVoid, voidHeroVisible, router]);
+  }, [isVoid, introSettled, router]);
 
   return (
     <VoidSessionContext.Provider
-      value={{ kageReady, voidHeroVisible, setVoidHeroVisible }}
+      value={{
+        kageReady,
+        voidHeroVisible,
+        setVoidHeroVisible,
+        introSettled,
+        setIntroSettled,
+      }}
     >
-      <KageBackground
-        primaryColor={palette.accentHex}
-        active={isVoid}
-        visible={isVoid ? voidHeroVisible : false}
-        onReady={handleKageReady}
-      />
+      {mountKage && (
+        <KageBackground
+          primaryColor={palette.accentHex}
+          active={isVoid}
+          visible={isVoid ? voidHeroVisible : false}
+          onReady={handleKageReady}
+        />
+      )}
       <div className="relative z-10">{children}</div>
     </VoidSessionContext.Provider>
   );

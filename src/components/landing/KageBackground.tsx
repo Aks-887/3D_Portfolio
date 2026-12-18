@@ -370,7 +370,7 @@ export function KageBackground({
         {mounted && (
           <iframe
             title="Kage 3D Background"
-            src="/landing-pages/kage.html?q=low&post=0&shadow=0&dpr=1.15"
+            src="/landing-pages/kage.html?q=low&post=0&shadow=0&dpr=1.15&bg=1"
             sandbox="allow-scripts allow-same-origin"
             referrerPolicy="no-referrer"
             loading="eager"
