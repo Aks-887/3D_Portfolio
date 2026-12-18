@@ -103,6 +103,7 @@ export function ParticlePortraitHero({
       setCenterOffsetY(Math.round(window.innerHeight * 0.5 - elCenter));
     };
     measure();
+    void document.fonts?.ready.then(measure);
     window.addEventListener("resize", measure, { passive: true });
     return () => window.removeEventListener("resize", measure);
   }, [isInitialLoad, ready]);

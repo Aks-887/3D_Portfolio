@@ -55,14 +55,14 @@ export function CuteLoader({
     }
 
     timersRef.current = [
-      setTimeout(() => setStage("ayush"), 100),
-      setTimeout(() => setStage("glitch"), 520),
-      setTimeout(() => setStage("portfolio"), 840),
+      setTimeout(() => setStage("ayush"), 180),
+      setTimeout(() => setStage("glitch"), 980),
+      setTimeout(() => setStage("portfolio"), 1480),
       setTimeout(() => {
         onHandoffRef.current?.();
         setStage("exiting");
-      }, 1100),
-      setTimeout(() => onFinishRef.current(), 1450),
+      }, 1820),
+      setTimeout(() => onFinishRef.current(), 2480),
     ];
 
     return clearAllTimers;
