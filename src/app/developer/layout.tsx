@@ -15,6 +15,7 @@ const caveat = Caveat({
   weight: ["400", "500", "600", "700"],
   variable: "--font-dev-caveat",
   display: "swap",
+  preload: false,
 });
 
 const kalam = Kalam({
@@ -22,6 +23,7 @@ const kalam = Kalam({
   weight: ["300", "400", "700"],
   variable: "--font-dev-kalam",
   display: "swap",
+  preload: false,
 });
 
 const patrickHand = Patrick_Hand({
@@ -29,6 +31,7 @@ const patrickHand = Patrick_Hand({
   weight: "400",
   variable: "--font-dev-patrick",
   display: "swap",
+  preload: false,
 });
 
 const permanentMarker = Permanent_Marker({
@@ -36,6 +39,7 @@ const permanentMarker = Permanent_Marker({
   weight: "400",
   variable: "--font-dev-marker",
   display: "swap",
+  preload: false,
 });
 
 const architectsDaughter = Architects_Daughter({
@@ -43,6 +47,7 @@ const architectsDaughter = Architects_Daughter({
   weight: "400",
   variable: "--font-dev-arch",
   display: "swap",
+  preload: false,
 });
 
 const gochiHand = Gochi_Hand({
@@ -50,6 +55,7 @@ const gochiHand = Gochi_Hand({
   weight: "400",
   variable: "--font-dev-gochi",
   display: "swap",
+  preload: false,
 });
 
 const shadowsIntoLight = Shadows_Into_Light({
@@ -57,6 +63,7 @@ const shadowsIntoLight = Shadows_Into_Light({
   weight: "400",
   variable: "--font-dev-shadows",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

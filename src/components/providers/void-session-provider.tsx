@@ -62,18 +62,40 @@ export function VoidSessionProvider({ children }: { children: ReactNode }) {
     setKageReady(true);
   }, []);
 
-  // Mount Kage only after the intro curtain & PORTFOLIO slide-down have settled (or immediately off-route)
+  // Mount Kage smoothly AFTER intro + hero portrait settle (or immediately off-route)
   useEffect(() => {
     if (mountKage) return;
-    if (!isVoid || introSettled) {
+    if (!isVoid) {
       setMountKage(true);
+      return;
     }
+    if (!introSettled) return;
+
+    let cancelled = false;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    };
+    const t = setTimeout(() => {
+      if (cancelled) return;
+      if (typeof win.requestIdleCallback === "function") {
+        win.requestIdleCallback(() => {
+          if (!cancelled) setMountKage(true);
+        }, { timeout: 1200 });
+      } else {
+        setMountKage(true);
+      }
+    }, 950);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [isVoid, introSettled, mountKage]);
 
-  // Warm /developer and /creative ONLY after the intro settles and Kage has booted
+  // Warm /developer and /creative ONLY after Kage is ready (or fallback timer once settled)
   useEffect(() => {
     if (warmedRef.current) return;
-    if (isVoid && !introSettled) return;
+    if (isVoid && (!mountKage || !kageReady)) return;
     warmedRef.current = true;
     let cancelled = false;
 
@@ -97,17 +119,17 @@ export function VoidSessionProvider({ children }: { children: ReactNode }) {
 
     const timer = setTimeout(() => {
       if (typeof win.requestIdleCallback === "function") {
-        win.requestIdleCallback(warmAfterIdle, { timeout: 2000 });
+        win.requestIdleCallback(warmAfterIdle, { timeout: 2500 });
       } else {
         warmAfterIdle();
       }
-    }, 900);
+    }, 600);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [isVoid, introSettled, router]);
+  }, [isVoid, mountKage, kageReady, router]);
 
   return (
     <VoidSessionContext.Provider

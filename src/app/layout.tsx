@@ -20,7 +20,7 @@ const bodoni = Bodoni_Moda({
   weight: ["400", "500", "700"],
   style: ["normal", "italic"],
   display: "swap",
-  preload: true,
+  preload: false,
 });
 
 const italiana = Cormorant_Garamond({
@@ -53,7 +53,7 @@ const manrope = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   display: "swap",
-  preload: true,
+  preload: false,
 });
 
 const caveat = Caveat({

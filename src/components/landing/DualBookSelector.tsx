@@ -285,7 +285,7 @@ export function DualBookSelector({
                       <img
                         src={vol.image}
                         alt={vol.title}
-                        loading="eager"
+                        loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover object-[50%_18%] opacity-90 transition-transform duration-700 group-hover:scale-105 group-hover:opacity-100"
                       />

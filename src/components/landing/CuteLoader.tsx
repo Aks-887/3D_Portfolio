@@ -55,14 +55,14 @@ export function CuteLoader({
     }
 
     timersRef.current = [
-      setTimeout(() => setStage("ayush"), 180),
-      setTimeout(() => setStage("glitch"), 980),
-      setTimeout(() => setStage("portfolio"), 1480),
+      setTimeout(() => setStage("ayush"), 110),
+      setTimeout(() => setStage("glitch"), 780),
+      setTimeout(() => setStage("portfolio"), 1180),
       setTimeout(() => {
         onHandoffRef.current?.();
         setStage("exiting");
-      }, 1820),
-      setTimeout(() => onFinishRef.current(), 2480),
+      }, 1460),
+      setTimeout(() => onFinishRef.current(), 2240),
     ];
 
     return clearAllTimers;
@@ -125,8 +125,10 @@ export function CuteLoader({
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute h-80 w-80 rounded-full opacity-25 blur-[110px]"
-              style={{ backgroundColor: accentHex }}
+              className="pointer-events-none absolute h-96 w-96 rounded-full opacity-30"
+              style={{
+                background: `radial-gradient(circle, ${accentHex} 0%, transparent 70%)`,
+              }}
             />
 
             <div className="relative mb-6 flex flex-col items-center">
@@ -193,7 +195,6 @@ export function CuteLoader({
                     ease: [0.16, 1, 0.3, 1],
                   }}
                   className="font-display text-[clamp(2.6rem,10vw,8.8rem)] font-bold uppercase leading-[0.88] tracking-[-0.04em] bg-gradient-to-b from-white via-[#eef0f5] to-[#7c818d] bg-clip-text text-transparent will-change-transform"
-                  style={{ filter: `drop-shadow(0 0 24px ${accentHex}66)` }}
                 >
                   {char}
                 </motion.span>
@@ -298,8 +299,7 @@ export function CuteLoader({
                     delay: idx * 0.016,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="font-display text-[clamp(2.5rem,9.8vw,8.6rem)] font-bold uppercase leading-[0.88] tracking-[-0.04em] bg-gradient-to-b from-white via-[#eceef2] to-[#7f8491] bg-clip-text text-transparent"
-                  style={{ filter: `drop-shadow(0 0 26px ${accentHex}55)` }}
+                  className="font-display text-[clamp(2.5rem,9.8vw,8.6rem)] font-bold uppercase leading-[0.88] tracking-[-0.04em] bg-gradient-to-b from-white via-[#eceef2] to-[#7f8491] bg-clip-text text-transparent will-change-transform"
                 >
                   {char}
                 </motion.span>

@@ -51,11 +51,26 @@ export function LandingPage() {
   }, [heroReady, setVoidHeroVisible]);
 
   useEffect(() => {
-    if (loaderDone) {
-      setIntroSettled(true);
-      const t = setTimeout(() => setMountAvatar(true), 350);
-      return () => clearTimeout(t);
-    }
+    if (!loaderDone) return;
+    setIntroSettled(true);
+    let cancelled = false;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    };
+    const t = setTimeout(() => {
+      if (cancelled) return;
+      if (typeof win.requestIdleCallback === "function") {
+        win.requestIdleCallback(() => {
+          if (!cancelled) setMountAvatar(true);
+        }, { timeout: 1000 });
+      } else {
+        setMountAvatar(true);
+      }
+    }, 650);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [loaderDone, setIntroSettled]);
 
   const jumpTo = useCallback(
@@ -76,16 +91,13 @@ export function LandingPage() {
     };
   }, [loaderDone]);
 
-  // Wait ONLY for the tiny Mini-Me loader images + fonts so CuteLoader transitions quickly
-  // and plays AYUSH -> glitch -> PORTFOLIO -> slide-down at 60fps before heavy 3D mounts.
+  // Wait ONLY for the tiny Mini-Me loader image + initial font readiness so CuteLoader opens immediately
   useEffect(() => {
     if (!isInitialLoad) return;
 
     let cancelled = false;
     const loaderAssets = [
       "/Landing Photos/01_mini_me_loading.png",
-      "/Landing Photos/02_formal_sunglasses.png",
-      "/Landing Photos/06_thoughtful_portrait.png",
     ];
     const totalTasks = loaderAssets.length + 1; // +fonts
     let completed = 0;
@@ -93,12 +105,12 @@ export function LandingPage() {
     const markTask = () => {
       completed += 1;
       if (!cancelled) {
-        setLoadProgress(Math.min(98, Math.round(16 + (completed / totalTasks) * 82)));
+        setLoadProgress(Math.min(98, Math.round(24 + (completed / totalTasks) * 74)));
       }
     };
 
-    const minBeat = new Promise<void>((res) => setTimeout(res, 180));
-    const maxCap = new Promise<void>((res) => setTimeout(res, 750));
+    const minBeat = new Promise<void>((res) => setTimeout(res, 110));
+    const maxCap = new Promise<void>((res) => setTimeout(res, 450));
 
     const imagesPromise = Promise.all(
       loaderAssets.map(
@@ -193,7 +205,7 @@ export function LandingPage() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
-  }, []);
+  }, [heroReady]);
 
   return (
     <div
@@ -295,17 +307,20 @@ export function LandingPage() {
         onExploreClick={() => jumpTo("about")}
       />
 
-      {/* 2. About Intro + Stack + What I Can Do (01-05) + Featured Craft */}
-      <NoirPortfolioSections
-        accentHex={palette.accentHex}
-        secondaryHex={palette.secondaryHex}
-      />
+      {/* 2 & 3. Below-the-fold Sections (mounted at handoff so initial hydration focuses 100% on CuteLoader -> Hero) */}
+      {(!isInitialLoad || heroReady) && (
+        <>
+          <NoirPortfolioSections
+            accentHex={palette.accentHex}
+            secondaryHex={palette.secondaryHex}
+          />
 
-      {/* 3. Choose Your World (Transparent 3D Books: Developer & Creative Studio) */}
-      <DualBookSelector
-        primaryAccent={palette.accentHex}
-        secondaryAccent={palette.secondaryHex}
-      />
+          <DualBookSelector
+            primaryAccent={palette.accentHex}
+            secondaryAccent={palette.secondaryHex}
+          />
+        </>
+      )}
 
       {/* 4. Noir Contact & Footer */}
       <footer

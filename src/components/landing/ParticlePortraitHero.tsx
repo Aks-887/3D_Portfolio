@@ -190,7 +190,7 @@ export function ParticlePortraitHero({
       img.onload = () => {
         if (disposed) return;
 
-        const sw = isCompactDevice ? 150 : 220;
+        const sw = isCompactDevice ? 120 : 164;
         const sh = sw;
       const off = document.createElement("canvas");
       off.width = sw;
@@ -325,8 +325,8 @@ export function ParticlePortraitHero({
             vx: 0,
             vy: 0,
             size: isInnerFace
-              ? 0.9 + Math.min(0.85, detailWeight * 0.9)
-              : 1.0 + Math.min(1.15, detailWeight * 1.1),
+              ? 1.0 + Math.min(0.95, detailWeight * 0.95)
+              : 1.15 + Math.min(1.25, detailWeight * 1.15),
             alpha: particleAlpha,
             phase: rand() * Math.PI * 2,
             delay: rand() * 0.28,
@@ -675,7 +675,7 @@ export function ParticlePortraitHero({
               delay: isInitialLoad ? 0.35 : 0,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="mb-2 sm:mb-3 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-black/45 px-4 py-1 backdrop-blur-md"
+            className="mb-2 sm:mb-3 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-black/75 px-4 py-1"
           >
             <span
               className="h-1.5 w-1.5 rounded-full"
@@ -692,13 +692,12 @@ export function ParticlePortraitHero({
               initial={isInitialLoad ? { y: centerOffsetY, opacity: 0 } : { y: 0, opacity: 1 }}
               animate={ready ? { y: 0, opacity: 1 } : { y: centerOffsetY, opacity: 0 }}
               transition={{
-                y: { duration: 0.95, ease: [0.16, 1, 0.3, 1] },
+                y: { duration: 0.76, ease: [0.16, 1, 0.3, 1] },
                 opacity: { duration: 0.01 },
               }}
-              className="font-display font-bold uppercase leading-[0.88] tracking-[-0.04em] select-none bg-gradient-to-b from-white via-[#eceef2] to-[#7f8491] bg-clip-text text-transparent drop-shadow-[0_12px_40px_rgba(0,0,0,0.9)] will-change-transform"
+              className="font-display font-bold uppercase leading-[0.88] tracking-[-0.04em] select-none bg-gradient-to-b from-white via-[#eceef2] to-[#7f8491] bg-clip-text text-transparent will-change-transform"
               style={{
                 fontSize: "clamp(2.5rem, 9.8vw, 8.6rem)",
-                textShadow: ready ? `0 0 28px ${accentHex}22` : "none",
               }}
             >
               PORTFOLIO
